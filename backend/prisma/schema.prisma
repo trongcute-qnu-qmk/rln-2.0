@@ -1,0 +1,23 @@
+// Prisma schema for VideoJob management
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model VideoJob {
+  id           String   @id @default(uuid())
+  prompt       String
+  imageUrls    String   // Store JSON string array of input image URLs
+  aspectRatio  String   @default("16:9")
+  status       String   @default("QUEUED") // QUEUED, PROCESSING, COMPLETED, FAILED
+  currentStage String?
+  progress     Int      @default(0)
+  resultUrl    String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}

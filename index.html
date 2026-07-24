@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RICK LY PRO V3 - AI Video Generator</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        space: '#040714',
+                        panel: '#0f172a',
+                        accent: '#06b6d4', // Cyan
+                        primary: '#8b5cf6', // Purple
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Boxicons -->
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <link rel="stylesheet" href="style.css?v=3">
+</head>
+<body class="bg-space text-gray-100 h-screen overflow-hidden flex flex-col font-sans">
+    
+    <!-- Dynamic Space Background -->
+    <div class="space-bg">
+        <div class="stars"></div>
+        <div class="nebula"></div>
+    </div>
+
+    <!-- Header -->
+    <header class="h-16 flex items-center justify-between px-6 border-b border-white/5 bg-panel/50 backdrop-blur-md">
+        <div class="flex items-center gap-2">
+            <i class='bx bxs-camera-movie text-2xl text-accent'></i>
+            <h1 class="text-xl font-bold tracking-wider">RICK LY <span class="text-primary">PRO</span></h1>
+        </div>
+        <div class="flex items-center gap-4 text-sm font-medium">
+            <div class="flex items-center gap-2 bg-white/5 px-4 py-1.5 rounded-full border border-white/10">
+                <span>🔥 Lượt tạo hôm nay:</span>
+                <span class="text-white font-bold" id="token-count">48 / 50</span>
+                <span class="text-gray-500 mx-1">|</span>
+                <i class='bx bx-time text-gray-400'></i>
+                <span class="text-gray-400">Reset sau: 12h 31m</span>
+            </div>
+            <div class="w-8 h-8 rounded-full bg-gradient-to-r from-primary to-accent flex items-center justify-center cursor-pointer">
+                <i class='bx bx-user'></i>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content: 35/65 Split -->
+    <main class="flex-1 flex overflow-hidden relative">
+        
+        <!-- Input Column (35%) -->
+        <section class="w-[35%] min-w-[400px] bg-panel/80 backdrop-blur-xl border-r border-white/5 flex flex-col overflow-y-auto">
+            <div class="p-6 flex flex-col gap-8">
+                
+                <!-- Step 1: Upload -->
+                <div class="flex flex-col gap-2">
+                    <div class="flex justify-between items-center">
+                        <label class="text-sm font-semibold text-gray-300">1. Hình ảnh tham khảo</label>
+                        <span class="text-xs text-gray-500">Tối đa 5 ảnh</span>
+                    </div>
+                    <div id="drop-zone" class="border-2 border-dashed border-white/10 rounded-2xl p-8 flex flex-col items-center justify-center gap-2 cursor-pointer hover:border-primary/50 hover:bg-white/5 transition-all relative overflow-hidden group">
+                        
+                        <!-- AI Mascot -->
+                        <div class="absolute -bottom-2 -right-2 opacity-50 group-hover:opacity-100 transition-opacity cute-bounce text-accent drop-shadow-[0_0_10px_rgba(6,182,212,0.8)]">
+                            <i class='bx bxs-bot text-5xl'></i>
+                        </div>
+                        
+                        <i class='bx bx-image-add text-4xl text-gray-400 group-hover:animate-bounce'></i>
+                        <p class="text-sm text-gray-400 text-center relative z-10">Kéo ảnh vào đây<br>hoặc bấm để tải ảnh</p>
+                        <input type="file" id="file-input" hidden accept="image/*" multiple>
+                    </div>
+                    <!-- Image Preview List -->
+                    <div id="image-list" class="flex gap-2 mt-2 overflow-x-auto hidden"></div>
+                </div>
+
+                <!-- Step 2: Description -->
+                <div class="flex flex-col gap-2">
+                    <label class="text-sm font-semibold text-gray-300">2. Bạn muốn AI tạo video gì?</label>
+                    
+                    <div class="relative group">
+                        <textarea id="video-desc" rows="4" class="w-full bg-black/40 border border-white/10 rounded-2xl p-4 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-all resize-none relative z-10" placeholder="Ví dụ: Một cô gái cầm chai serum đứng trước gương, ánh sáng buổi sáng, phong cách quảng cáo mỹ phẩm."></textarea>
+                        
+                        <!-- AI Optimize Button with Mascot -->
+                        <button id="btn-optimize" class="absolute bottom-3 right-3 bg-white/10 hover:bg-white/20 text-accent border border-accent/30 pl-3 pr-8 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-all group-focus-within:opacity-100 relative z-20">
+                            <i class='bx bxs-magic-wand'></i> Làm video đẹp hơn
+                            <div class="absolute -right-3 -top-4 cute-float text-primary drop-shadow-[0_0_8px_rgba(139,92,246,0.8)]">
+                                <i class='bx bxs-star text-3xl'></i>
+                            </div>
+                        </button>
+                    </div>
+
+                    <!-- Open Library Button -->
+                    <div class="mt-1 flex">
+                        <button id="btn-open-templates" class="text-sm text-accent hover:text-white bg-white/5 hover:bg-accent/20 border border-white/10 hover:border-accent/50 px-5 py-2 rounded-xl flex items-center gap-2 transition-all">
+                            <i class='bx bx-library text-xl'></i> Mở Thư viện mẫu
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 3: Aspect Ratio -->
+                <div class="flex flex-col gap-2">
+                    <label class="text-sm font-semibold text-gray-300">3. Tỷ lệ khung hình</label>
+                    <div class="flex gap-3">
+                        <button class="ratio-btn active flex-1 bg-black/40 border border-accent rounded-xl py-3 flex flex-col items-center justify-center gap-1 text-accent transition-all relative overflow-visible">
+                            <i class='bx bx-mobile-alt text-2xl'></i>
+                            <span class="text-xs font-medium">9:16</span>
+                            <div class="absolute -right-3 -bottom-2 cute-wiggle text-accent drop-shadow-[0_0_10px_rgba(6,182,212,0.8)]">
+                                <i class='bx bxs-bot text-3xl'></i>
+                            </div>
+                        </button>
+                        <button class="ratio-btn flex-1 bg-black/40 border border-white/10 rounded-xl py-3 flex flex-col items-center justify-center gap-1 text-gray-400 hover:border-white/30 transition-all relative overflow-visible">
+                            <i class='bx bx-desktop text-2xl'></i>
+                            <span class="text-xs font-medium">16:9</span>
+                            <div class="absolute -right-3 -bottom-2 cute-bounce hidden-mascot text-accent drop-shadow-[0_0_10px_rgba(6,182,212,0.8)]">
+                                <i class='bx bxs-bot text-3xl'></i>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Advanced Settings (Hidden by default) -->
+                <div>
+                    <button id="toggle-advanced" class="text-xs text-gray-500 hover:text-gray-300 flex items-center gap-1 transition-colors">
+                        <i class='bx bx-cog'></i> Chế độ nâng cao <i class='bx bx-chevron-down' id="adv-icon"></i>
+                    </button>
+                    <div id="advanced-panel" class="hidden mt-3 p-4 bg-black/20 rounded-xl border border-white/5 text-xs text-gray-400">
+                        *Các tùy chọn Seed, CFG, Motion Strength, Negative Prompt, Face Lock sẽ hiển thị ở đây.*
+                    </div>
+                </div>
+            </div>
+
+            <!-- Generate Button Area (Sticky Bottom) with Giant Robot Mascot -->
+            <div class="mt-auto p-6 border-t border-white/5 bg-panel relative">
+                
+                <div class="absolute -top-12 right-10 cute-float z-10 pointer-events-none text-primary drop-shadow-[0_0_20px_rgba(139,92,246,0.6)]">
+                    <i class='bx bxs-rocket text-6xl'></i>
+                </div>
+                
+                <div class="flex items-center justify-between mt-4 mb-6 bg-accent/10 border border-accent/20 rounded-xl p-3">
+                    <div class="flex items-center gap-2">
+                        <i class='bx bxs-magic-wand text-accent text-xl'></i>
+                        <div>
+                            <p class="text-sm text-white font-medium">Chế độ Demo (Miễn phí)</p>
+                            <p class="text-xs text-gray-400">Trả về video mẫu mà không cần API Key</p>
+                        </div>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" id="demo-mode-toggle" class="sr-only peer" checked>
+                        <div class="w-11 h-6 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-accent"></div>
+                    </label>
+                </div>
+
+                <p class="text-center text-xs text-gray-500 mb-3 relative z-20">Tiêu hao: <span class="text-white font-bold">1 Lượt</span></p>
+                <button id="btn-generate" class="w-full bg-gradient-to-r from-primary to-accent hover:from-primary/90 hover:to-accent/90 text-white font-bold py-4 rounded-2xl transition-all flex justify-center items-center gap-2 transform active:scale-[0.98] btn-glow-pulse relative z-20 overflow-hidden">
+                    <div class="absolute inset-0 bg-white/20 w-full h-full translate-x-[-100%] hover:translate-x-[100%] transition-transform duration-700 ease-in-out skew-x-12"></div>
+                    <i class='bx bx-movie-play text-xl'></i>
+                    TẠO VIDEO AI
+                </button>
+            </div>
+        </section>
+
+        <!-- Preview Column (65%) -->
+        <section class="w-[65%] flex flex-col bg-black/50 relative">
+            
+            <!-- Default Empty State -->
+            <div id="empty-state" class="absolute inset-0 flex flex-col items-center justify-center text-gray-500 z-10">
+                <div class="relative w-32 h-32 mb-2 flex items-center justify-center">
+                    <i class='bx bxs-bot text-7xl text-gray-600 cute-breathe'></i>
+                    <div class="absolute -top-2 right-4 text-2xl animate-pulse">💤</div>
+                </div>
+                <h3 class="text-lg font-medium text-gray-400">Chưa có video nào</h3>
+                <p class="text-sm mt-1 max-w-md text-center">Tải ảnh lên và nhập mô tả để AI tạo nên thước phim điện ảnh của riêng bạn.</p>
+            </div>
+
+            <!-- Loading Pipeline State (Hidden) -->
+            <div id="loading-state" class="absolute inset-0 flex flex-col items-center justify-center bg-space/95 backdrop-blur-xl z-20 hidden">
+                <div class="w-full max-w-md bg-panel/80 p-8 rounded-3xl border border-white/10 shadow-[0_0_50px_rgba(6,182,212,0.1)] relative overflow-hidden">
+                    <!-- Subtle background glow -->
+                    <div class="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full bg-accent/5 blur-[100px] rounded-full pointer-events-none"></div>
+                    
+                    <div class="relative z-10 flex flex-col items-center">
+                        <div class="relative w-24 h-24 mb-6 flex items-center justify-center">
+                            <div class="absolute inset-0 border-4 border-white/5 rounded-full"></div>
+                            <div class="absolute inset-0 border-4 border-accent rounded-full border-t-transparent animate-spin"></div>
+                            <i class='bx bxs-bot text-4xl text-accent animate-pulse drop-shadow-[0_0_10px_rgba(6,182,212,0.8)]'></i>
+                        </div>
+                        
+                        <h3 class="text-xl font-bold text-white mb-3 tracking-wide">Ricky AI đang xử lý...</h3>
+                        <div class="flex items-center gap-2 text-accent bg-accent/10 px-4 py-1.5 rounded-full border border-accent/20 mb-8 font-mono">
+                            <i class='bx bx-timer text-lg'></i>
+                            <span id="countdown-timer">00:15</span>
+                        </div>
+                        
+                        <div class="w-full space-y-4 font-medium text-sm text-gray-400">
+                            <div class="step flex items-center gap-3 opacity-30 transition-opacity duration-300" id="step-1">
+                                <i class='bx bx-circle text-lg'></i>
+                                <span>Đang phân tích hình ảnh & prompt...</span>
+                            </div>
+                            <div class="step flex items-center gap-3 opacity-30 transition-opacity duration-300" id="step-2">
+                                <i class='bx bx-circle text-lg'></i>
+                                <span>Đang thiết lập thông số (CFG, Seed)...</span>
+                            </div>
+                            <div class="step flex items-center gap-3 opacity-30 transition-opacity duration-300" id="step-3">
+                                <i class='bx bx-circle text-lg'></i>
+                                <span>Đang render khung hình Video...</span>
+                            </div>
+                            <div class="step flex items-center gap-3 opacity-30 transition-opacity duration-300" id="step-4">
+                                <i class='bx bx-circle text-lg'></i>
+                                <span>Đang upscale và hoàn thiện...</span>
+                            </div>
+                        </div>
+                        
+                        <div class="w-full mt-8 relative">
+                            <div class="flex justify-between text-xs text-gray-400 mb-2 font-semibold tracking-wider uppercase">
+                                <span>Tiến trình</span>
+                                <span id="progress-percent" class="text-accent drop-shadow-[0_0_5px_rgba(6,182,212,0.5)]">0%</span>
+                            </div>
+                            <div class="w-full h-2 bg-white/10 rounded-full overflow-hidden shadow-inner">
+                                <div id="progress-bar" class="h-full bg-gradient-to-r from-primary to-accent w-0 transition-all duration-300 ease-out relative">
+                                    <div class="absolute inset-0 bg-white/20 w-full h-full animate-pulse"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Result Video State (Hidden) -->
+            <div id="result-state" class="absolute inset-0 flex items-center justify-center p-8 z-30 hidden">
+                <div class="w-full max-w-[400px] aspect-[9/16] bg-black rounded-2xl overflow-hidden shadow-2xl border border-white/10 relative group">
+                    <video id="result-video" class="w-full h-full object-cover" loop controls>
+                        <!-- Updated fallback video -->
+                        <source src="https://storage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4" type="video/mp4">
+                    </video>
+                    
+                    <!-- Top Actions Overlay -->
+                    <div class="absolute top-0 left-0 w-full p-4 bg-gradient-to-b from-black/80 to-transparent flex justify-between opacity-0 group-hover:opacity-100 transition-opacity">
+                        <div class="bg-green-500/20 text-green-400 px-2 py-1 rounded text-xs font-bold border border-green-500/30 flex items-center gap-1">
+                            <i class='bx bx-check-shield'></i> 100% Quality
+                        </div>
+                        <div class="flex gap-2">
+                            <button class="w-8 h-8 rounded-full bg-white/10 backdrop-blur hover:bg-white/20 flex justify-center items-center">
+                                <i class='bx bx-download'></i>
+                            </button>
+                            <button class="w-8 h-8 rounded-full bg-white/10 backdrop-blur hover:bg-white/20 flex justify-center items-center">
+                                <i class='bx bx-share-alt'></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Success Mascot (Hidden) -->
+            <div id="success-mascot" class="absolute bottom-10 right-10 cute-bounce hidden z-40 text-green-400 drop-shadow-[0_0_15px_rgba(74,222,128,0.5)]">
+                <i class='bx bxs-check-circle text-5xl'></i>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Template Library Modal (Hidden by default) -->
+    <div id="template-modal" class="fixed inset-0 bg-space/95 backdrop-blur-xl z-[100] hidden">
+        <div class="absolute top-0 left-0 right-0 h-[88px] flex justify-between items-center p-6 border-b border-white/10 bg-panel/50">
+            <h2 class="text-xl font-bold flex items-center gap-2"><i class='bx bx-library text-accent'></i> Thư viện mẫu</h2>
+            <div class="flex items-center gap-4">
+                <span id="selected-count" class="text-sm font-medium text-accent bg-accent/10 px-3 py-1 rounded-full border border-accent/20">Đã chọn: 0/5</span>
+                <button id="btn-apply-templates" class="bg-gradient-to-r from-primary to-accent hover:opacity-90 text-white font-bold px-5 py-2 rounded-xl text-sm transition-opacity shadow-[0_0_15px_rgba(6,182,212,0.3)]">Áp dụng</button>
+                <button id="btn-close-templates" class="text-gray-400 hover:text-white text-3xl transition-colors w-10 h-10 flex items-center justify-center rounded-full hover:bg-white/10"><i class='bx bx-x'></i></button>
+            </div>
+        </div>
+        <div class="absolute top-[88px] left-0 right-0 bottom-0 overflow-y-auto p-8">
+            <!-- Javascript will inject categories here -->
+            <div id="template-categories" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 pb-20"></div>
+        </div>
+    </div>
+
+    <script src="app.js?v=3"></script>
+</body>
+</html>
